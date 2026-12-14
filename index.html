@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10182b">
+  <meta name="description" content="一棵会发光、会飘雪的圣诞树。愿你在冬天也被温柔照亮。">
+  <title>给你的圣诞树</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --gold: #f7d88b;
+      --muted: #aeb8cb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      color: #fffaf0;
+      background:
+        radial-gradient(ellipse at 50% 83%, rgba(39, 78, 93, .38), transparent 38%),
+        radial-gradient(ellipse at 50% -10%, #273650 0, #18243a 42%, #10182b 78%);
+    }
+
+    .scene {
+      position: relative;
+      display: grid;
+      min-height: 100svh;
+      place-items: center;
+      isolation: isolate;
+      overflow: hidden;
+    }
+
+    .moon {
+      position: absolute;
+      top: 8%;
+      right: 15%;
+      width: 72px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #fff3cc;
+      box-shadow: 0 0 35px 9px rgba(255, 239, 191, .18), 0 0 100px 24px rgba(255, 239, 191, .08);
+      opacity: .88;
+    }
+
+    .moon::after {
+      position: absolute;
+      top: -8px;
+      left: 18px;
+      width: 72px;
+      aspect-ratio: 1;
+      border-radius: inherit;
+      background: #202c43;
+      content: "";
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, #fff8df 99%, transparent),
+        radial-gradient(1px 1px at 24% 37%, #fff8df 99%, transparent),
+        radial-gradient(1.5px 1.5px at 78% 24%, #fff8df 99%, transparent),
+        radial-gradient(1px 1px at 87% 45%, #fff8df 99%, transparent),
+        radial-gradient(1.5px 1.5px at 67% 12%, #fff8df 99%, transparent),
+        radial-gradient(1px 1px at 38% 14%, #fff8df 99%, transparent),
+        radial-gradient(1px 1px at 8% 58%, #fff8df 99%, transparent);
+      opacity: .68;
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      width: min(100% - 32px, 620px);
+      flex-direction: column;
+      align-items: center;
+      padding: 38px 0 28px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 9px;
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .36em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Songti SC", "STSong", Georgia, serif;
+      font-size: clamp(30px, 8vw, 44px);
+      font-weight: 400;
+      letter-spacing: .12em;
+      text-indent: .12em;
+      text-shadow: 0 2px 24px rgba(247, 216, 139, .2);
+    }
+
+    .subtitle {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      letter-spacing: .08em;
+    }
+
+    .tree-wrap {
+      position: relative;
+      width: min(88vw, 400px);
+      margin: 4px 0 -7px;
+      filter: drop-shadow(0 19px 24px rgba(0, 0, 0, .18));
+    }
+
+    .tree-glow {
+      position: absolute;
+      inset: 22% 10% 3%;
+      border-radius: 50%;
+      background: rgba(99, 210, 149, .13);
+      filter: blur(40px);
+      transition: opacity .5s ease;
+    }
+
+    svg { position: relative; display: block; width: 100%; overflow: visible; }
+
+    .tree-lights {
+      transition: opacity .5s ease;
+      transform-origin: center;
+    }
+
+    .bulb { animation: twinkle 2.4s ease-in-out infinite alternate; }
+    .bulb:nth-of-type(3n) { animation-delay: .8s; }
+    .bulb:nth-of-type(4n) { animation-delay: 1.4s; }
+
+    .lights-off .tree-lights { opacity: .13; }
+    .lights-off .tree-glow { opacity: .08; }
+
+    @keyframes twinkle {
+      from { opacity: .68; filter: drop-shadow(0 0 2px currentColor); }
+      to { opacity: 1; filter: drop-shadow(0 0 7px currentColor); }
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 5px;
+    }
+
+    button {
+      min-height: 42px;
+      padding: 0 19px;
+      border: 1px solid rgba(247, 216, 139, .38);
+      border-radius: 999px;
+      color: #fff8e9;
+      background: rgba(255, 255, 255, .055);
+      font: inherit;
+      font-size: 13px;
+      letter-spacing: .04em;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background .2s ease, transform .2s ease, border-color .2s ease;
+    }
+
+    button:hover { transform: translateY(-2px); background: rgba(255, 255, 255, .12); border-color: var(--gold); }
+    button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .primary { color: #263047; background: var(--gold); border-color: var(--gold); font-weight: 650; }
+    .primary:hover { background: #ffe8ad; }
+
+    .wish {
+      min-height: 24px;
+      margin: 16px 0 0;
+      color: #f2dcae;
+      font-family: "Songti SC", "STSong", Georgia, serif;
+      font-size: 15px;
+      letter-spacing: .06em;
+      opacity: 0;
+      transform: translateY(5px);
+      transition: opacity .35s ease, transform .35s ease;
+    }
+
+    .wish.visible { opacity: 1; transform: translateY(0); }
+    .signature { margin: 5px 0 0; color: rgba(206, 215, 229, .55); font-size: 11px; letter-spacing: .14em; }
+
+    .snow {
+      position: absolute;
+      z-index: 2;
+      top: -12px;
+      color: white;
+      pointer-events: none;
+      user-select: none;
+      text-shadow: 0 0 8px rgba(255, 255, 255, .65);
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to { transform: translate3d(var(--drift), 110vh, 0) rotate(360deg); opacity: .12; }
+    }
+
+    .snow-paused .snow { animation-play-state: paused; }
+
+    @media (max-height: 740px) {
+      .content { padding: 24px 0 16px; }
+      .tree-wrap { width: min(72vw, 325px); }
+    }
+
+    @media (max-width: 480px) {
+      .moon { top: 7%; right: 9%; width: 52px; }
+      .moon::after { left: 13px; top: -6px; width: 52px; }
+      .content { padding-top: 30px; }
+      .tree-wrap { width: min(91vw, 350px); }
+      .subtitle { font-size: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene" id="scene">
+    <div class="stars" aria-hidden="true"></div>
+    <div class="moon" aria-hidden="true"></div>
+    <section class="content" aria-labelledby="title">
+      <p class="eyebrow">A LITTLE WINTER MAGIC</p>
+      <h1 id="title">给你的圣诞树</h1>
+      <p class="subtitle">愿每一份温柔，都刚好落在你身边</p>
+
+      <div class="tree-wrap" id="tree">
+        <div class="tree-glow" aria-hidden="true"></div>
+        <svg viewBox="0 0 400 430" role="img" aria-labelledby="tree-title tree-desc">
+          <title id="tree-title">一棵挂满彩灯的圣诞树</title>
+          <desc id="tree-desc">深绿色圣诞树上缠绕着金色灯串，挂着红色和金色装饰球，树顶有一颗星星。</desc>
+          <defs>
+            <linearGradient id="pine" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#2e8b68" />
+              <stop offset=".52" stop-color="#17664e" />
+              <stop offset="1" stop-color="#104839" />
+            </linearGradient>
+            <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0">
+              <stop stop-color="#603d35" /><stop offset=".5" stop-color="#9b6550" /><stop offset="1" stop-color="#57382f" />
+            </linearGradient>
+            <radialGradient id="star" cx=".35" cy=".3">
+              <stop stop-color="#fffbe5" /><stop offset=".55" stop-color="#ffe38e" /><stop offset="1" stop-color="#e9ad45" />
+            </radialGradient>
+          </defs>
+          <ellipse cx="200" cy="402" rx="115" ry="13" fill="#d5e8e4" opacity=".1" />
+          <path d="M183 330h34v63h-34z" fill="url(#trunk)" />
+          <path d="M200 37 142 143h35l-64 91h43l-76 108h240l-76-108h43l-64-91h35z" fill="url(#pine)" />
+          <path d="M200 37 142 143h35l-64 91h43l-76 108h240l-76-108h43l-64-91h35z" fill="none" stroke="#72b58c" stroke-opacity=".2" stroke-width="2" />
+          <path d="M200 77c-14 40-45 54-45 54s38 4 58 22c18 16 15 31 15 31s-24 13-65 13c0 0 40 14 67 34 27 19 24 40 24 40s-39 16-92 14c0 0 48 17 74 40 14 12 16 25 16 25" fill="none" stroke="#f4d18c" stroke-opacity=".8" stroke-width="3" stroke-linecap="round" />
+          <path d="M200 37 205 52l16 1-12 10 4 15-13-8-13 8 4-15-12-10 16-1z" fill="url(#star)" stroke="#fff1bb" stroke-width="1" />
+          <g class="tree-lights" aria-hidden="true">
+            <circle class="bulb" cx="171" cy="117" r="4" fill="#ffe69b" style="color:#ffe69b" />
+            <circle class="bulb" cx="214" cy="146" r="4" fill="#ff9e9e" style="color:#ff9e9e" />
+            <circle class="bulb" cx="177" cy="167" r="4" fill="#a8d9ff" style="color:#a8d9ff" />
+            <circle class="bulb" cx="230" cy="192" r="4" fill="#ffe69b" style="color:#ffe69b" />
+            <circle class="bulb" cx="151" cy="212" r="4" fill="#ff9e9e" style="color:#ff9e9e" />
+            <circle class="bulb" cx="206" cy="224" r="4" fill="#c4f0a2" style="color:#c4f0a2" />
+            <circle class="bulb" cx="256" cy="254" r="4" fill="#ffe69b" style="color:#ffe69b" />
+            <circle class="bulb" cx="126" cy="275" r="4" fill="#a8d9ff" style="color:#a8d9ff" />
+            <circle class="bulb" cx="180" cy="278" r="4" fill="#ff9e9e" style="color:#ff9e9e" />
+            <circle class="bulb" cx="227" cy="304" r="4" fill="#ffe69b" style="color:#ffe69b" />
+            <circle class="bulb" cx="282" cy="323" r="4" fill="#c4f0a2" style="color:#c4f0a2" />
+            <circle class="bulb" cx="164" cy="344" r="4" fill="#ffe69b" style="color:#ffe69b" />
+          </g>
+          <g aria-hidden="true" stroke="#fff" stroke-opacity=".35" stroke-width="1.5">
+            <path d="M166 135v8m-4-4h8"/><path d="M245 163v8m-4-4h8"/><path d="M134 245v8m-4-4h8"/><path d="M275 285v8m-4-4h8"/><path d="M193 317v8m-4-4h8"/>
+          </g>
+          <g aria-hidden="true">
+            <circle cx="188" cy="135" r="8" fill="#bd5960"/><circle cx="188" cy="135" r="5" fill="#df7880" opacity=".75"/>
+            <circle cx="242" cy="228" r="8" fill="#d4a84e"/><circle cx="239" cy="225" r="2" fill="#fff1bb" opacity=".75"/>
+            <circle cx="157" cy="299" r="8" fill="#bd5960"/><circle cx="154" cy="296" r="2" fill="#ffd3c7" opacity=".75"/>
+            <circle cx="218" cy="346" r="8" fill="#d4a84e"/><circle cx="215" cy="343" r="2" fill="#fff1bb" opacity=".75"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="controls" aria-label="圣诞树控制">
+        <button class="primary" id="lights-button" type="button" aria-pressed="true">关掉灯光</button>
+        <button id="snow-button" type="button" aria-pressed="false">暂停飘雪</button>
+        <button id="wish-button" type="button">拆开一份祝福</button>
+      </div>
+      <p class="wish" id="wish" aria-live="polite"></p>
+      <p class="signature">MERRY CHRISTMAS · 2026</p>
+    </section>
+  </main>
+
+  <script>
+    const scene = document.querySelector("#scene");
+    const tree = document.querySelector("#tree");
+    const lightsButton = document.querySelector("#lights-button");
+    const snowButton = document.querySelector("#snow-button");
+    const wishButton = document.querySelector("#wish-button");
+    const wish = document.querySelector("#wish");
+    const wishes = [
+      "愿你所盼的，都在来的路上。",
+      "今天也有人，在世界某处悄悄为你开心。",
+      "愿这个冬天，有热茶，也有拥抱。",
+      "你已经做得很好啦，记得对自己温柔一点。",
+      "愿你的每一个平凡日子，都有小小的闪光。"
+    ];
+    let lastWish = -1;
+    let snowTimer;
+
+    lightsButton.addEventListener("click", () => {
+      const isOn = lightsButton.getAttribute("aria-pressed") === "true";
+      lightsButton.setAttribute("aria-pressed", String(!isOn));
+      lightsButton.textContent = isOn ? "点亮圣诞树" : "关掉灯光";
+      tree.classList.toggle("lights-off", isOn);
+    });
+
+    snowButton.addEventListener("click", () => {
+      const isPaused = snowButton.getAttribute("aria-pressed") === "true";
+      snowButton.setAttribute("aria-pressed", String(!isPaused));
+      snowButton.textContent = isPaused ? "暂停飘雪" : "继续飘雪";
+      scene.classList.toggle("snow-paused", !isPaused);
+    });
+
+    wishButton.addEventListener("click", () => {
+      let next = Math.floor(Math.random() * wishes.length);
+      if (wishes.length > 1 && next === lastWish) next = (next + 1) % wishes.length;
+      lastWish = next;
+      wish.textContent = wishes[next];
+      wish.classList.add("visible");
+    });
+
+    function makeSnowflake() {
+      if (scene.classList.contains("snow-paused")) return;
+      const flake = document.createElement("span");
+      flake.className = "snow";
+      flake.setAttribute("aria-hidden", "true");
+      flake.textContent = Math.random() > .75 ? "✦" : "❄";
+      flake.style.left = `${Math.random() * 100}%`;
+      flake.style.fontSize = `${8 + Math.random() * 12}px`;
+      flake.style.opacity = `${.35 + Math.random() * .55}`;
+      flake.style.setProperty("--drift", `${Math.random() * 100 - 50}px`);
+      flake.style.animationDuration = `${7 + Math.random() * 8}s`;
+      scene.append(flake);
+      window.setTimeout(() => flake.remove(), 16000);
+    }
+
+    for (let i = 0; i < 18; i++) window.setTimeout(makeSnowflake, i * 180);
+    snowTimer = window.setInterval(makeSnowflake, 480);
+  </script>
+</body>
+</html>
